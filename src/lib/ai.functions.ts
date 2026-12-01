@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireApprovedAccess } from "@/lib/access-middleware";
 import { calendarSchema, type CalendarStory } from "@/lib/calendar-schema";
 import { brazilianDatesInWindow } from "@/lib/br-dates";
+import { withImageConfiguration, type ImageResult } from "./image-availability";
+export { IMAGE_NOT_CONFIGURED_MESSAGE } from "./image-availability";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
@@ -203,15 +205,10 @@ export const generateCaption = createServerFn({ method: "POST" })
     return { caption: args.caption, keywords: args.keywords ?? [], hashtags };
   });
 
-export const IMAGE_NOT_CONFIGURED_MESSAGE =
-  "A geração de imagem ainda não está configurada. Você pode enviar sua própria foto pelo botão de upload.";
-
-type ImageResult = { imageUrl: string | null; notConfigured: boolean; message: string | null };
-
 /** Lê a configuração da API de imagem. Sem IMAGE_API_KEY, nenhuma chamada externa é feita. */
 function imageApiConfig() {
   const key = process.env["IMAGE_API_KEY"];
-  if (!key) return null;
+  if (!key?.trim()) return null;
   const url = process.env["IMAGE_API_URL"] || GATEWAY;
   const model = process.env["IMAGE_API_MODEL"] || "google/gemini-2.5-flash-image";
   return { key, url, model };
@@ -248,13 +245,10 @@ export const generateImage = createServerFn({ method: "POST" })
     return { prompt: d.prompt.slice(0, 1500) };
   })
   .handler(async ({ data }): Promise<ImageResult> => {
-    const cfg = imageApiConfig();
-    if (!cfg) return { imageUrl: null, notConfigured: true, message: IMAGE_NOT_CONFIGURED_MESSAGE };
-    const imageUrl = await callImageApi(
+    return withImageConfiguration(imageApiConfig(), (cfg) => callImageApi(
       cfg,
       `Square 1:1 aspect ratio Instagram post image. ${data.prompt}. High quality, polished, professional.`,
-    );
-    return { imageUrl, notConfigured: false, message: null };
+    ));
   });
 
 export const editImage = createServerFn({ method: "POST" })
@@ -264,13 +258,10 @@ export const editImage = createServerFn({ method: "POST" })
     return { prompt: d.prompt.slice(0, 1500), imageUrl: d.imageUrl };
   })
   .handler(async ({ data }): Promise<ImageResult> => {
-    const cfg = imageApiConfig();
-    if (!cfg) return { imageUrl: null, notConfigured: true, message: IMAGE_NOT_CONFIGURED_MESSAGE };
-    const imageUrl = await callImageApi(cfg, [
+    return withImageConfiguration(imageApiConfig(), (cfg) => callImageApi(cfg, [
       { type: "text", text: data.prompt },
       { type: "image_url", image_url: { url: data.imageUrl } },
-    ]);
-    return { imageUrl, notConfigured: false, message: null };
+    ]));
   });
 
 export type CalendarPost = {

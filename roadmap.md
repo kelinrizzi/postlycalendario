@@ -8,3 +8,5 @@
 - [x] Bloquear geração de post/carrossel/imagem sem saldo (content) e exibir `reason`.
 - [x] Bloquear geração de calendário sem saldo (calendar) e exibir `reason`.
 - [x] Exibir saldo restante (content_used/limit, calendar_used/limit) na interface.
+- [x] Preparar configuração de imagem por variável de ambiente e manter textos/uploads disponíveis sem chave.
+- [x] Verificar bloqueio de chamadas externas quando a configuração de imagem faltar.
