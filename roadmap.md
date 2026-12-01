@@ -10,3 +10,6 @@
 - [x] Exibir saldo restante (content_used/limit, calendar_used/limit) na interface.
 - [x] Preparar configuração de imagem por variável de ambiente e manter textos/uploads disponíveis sem chave.
 - [x] Verificar bloqueio de chamadas externas quando a configuração de imagem faltar.
+- [x] Integrar geração e edição de imagem ao Gemini `gemini-2.5-flash-image` com `GEMINI_API_KEY`.
+- [x] Confirmar cotas de conteúdo/calendário, saldo visível e validações da integração.
+- [ ] Confirmar uma imagem real quando o Google liberar o limite da chave Gemini (a API respondeu 429 no teste).

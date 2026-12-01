@@ -42,7 +42,7 @@ import {
   blankSlide,
   type Slide,
 } from "@/lib/slide-types";
-import { editImage, generateCarousel, generateCaption, generateImage, getImageStatus, IMAGE_NOT_CONFIGURED_MESSAGE } from "@/lib/ai.functions";
+import { editImage, generateCarousel, generateCaption, generatePostImage, getImageStatus, IMAGE_NOT_CONFIGURED_MESSAGE } from "@/lib/ai.functions";
 import { consumeQuota, getQuotaBalance, type QuotaBalance } from "@/lib/quota.functions";
 
 type EditorTab = "text" | "style" | "image" | "copy";
@@ -124,7 +124,7 @@ function Editor() {
   const canvasRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const callGenerate = useServerFn(generateCarousel);
-  const callGenImage = useServerFn(generateImage);
+  const callGenImage = useServerFn(generatePostImage);
   const callEditImage = useServerFn(editImage);
   const callGenCaption = useServerFn(generateCaption);
   const callConsumeQuota = useServerFn(consumeQuota);
